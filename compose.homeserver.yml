@@ -1,0 +1,42 @@
+# 홈서버(~/Servers/privacy-lens)에서 Privacy Lens 를 Docker 로 실행한다.
+# 다시 올리기: ~/Servers/_infra/bin/deploy.sh privacy-lens   (받기 → 빌드 → 서비스 다시 시작)
+#
+# - 화면·API(게이트웨이)는 127.0.0.1:8101 에만 연다. Cloudflare 터널이 privacy-lens.2jang.dev 로 연결한다.
+#   엔진 서버(8102)는 컨테이너 안에서만 쓴다.
+# - 모델은 이미지에 넣지 않고 서버에 있던 폴더를 그대로 연결한다.
+#     ./models         → /app/models              YOLO·얼굴·번호판 모델(저장소에 없음, 읽기 전용)
+#     ~/.paddlex       → /models/paddlex          PaddleOCR 모델(PADDLE_PDX_CACHE_HOME). 잠금 파일을 써서 읽기·쓰기
+#     ~/.privacy-lens  → /home/app/.privacy-lens  처리 시간 기록(timing.json). 진행률 예상에 쓴다
+# - 설정은 서버에만 있는 .env 를 읽는다(토큰 값은 저장소에 없음). 컨테이너 안에서는 HOST=0.0.0.0 으로 연다.
+# - 분석 중에도 다른 서비스가 응답하도록 CPU 는 4코어 중 3코어까지만 쓰고, 다른 컨테이너보다 우선순위를 낮춘다.
+name: servers-privacy-lens
+
+services:
+  app:
+    build: .
+    image: servers/privacy-lens
+    container_name: servers-privacy-lens
+    restart: on-failure
+    init: true
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8101"
+      PL_ENGINE_PORT: "8102"
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:8101:8101"
+    volumes:
+      - ./models:/app/models:ro
+      - ${HOME}/.paddlex:/models/paddlex
+      - ${HOME}/.privacy-lens:/home/app/.privacy-lens
+    cpus: 3
+    cpu_shares: 512
+    mem_limit: 6g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8101/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 240s

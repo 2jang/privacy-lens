@@ -1,0 +1,21 @@
+# 이미지에 넣지 않는 것. 모델(models/)은 실행할 때 서버 폴더를 연결한다(compose.homeserver.yml).
+.git
+.github
+.venv
+.venv*
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.env
+.env.*
+*.bak*
+nohup.out
+models
+samples/out
+runs
+data
+docs
+eval
+tests
+deploy
