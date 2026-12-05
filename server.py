@@ -48,6 +48,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.formparsers import MultiPartParser
 
 import envfile
+from api_docs import add_scalar_docs
 
 envfile.load()  # 저장소 맨 위 .env(또는 PL_ENV_FILE). 이미 있는 환경 변수는 덮어쓰지 않는다
 
@@ -218,7 +219,9 @@ async def _lifespan(_app: FastAPI):
         await asyncio.to_thread(TIMING.flush)
 
 
-app = FastAPI(title="Privacy Lens", lifespan=_lifespan)
+# API 문서는 /docs 의 Scalar 화면 하나만 둔다(기본 Swagger UI·ReDoc 은 끈다). 내용은 /openapi.json.
+app = FastAPI(title="Privacy Lens", lifespan=_lifespan, docs_url=None, redoc_url=None)
+add_scalar_docs(app)
 
 # 화면과 API 를 한 서버에서, 또는 엔진 서버로(API 만, run_backend.py·run.py 가 게이트웨이 뒤에 띄움).
 #   PL_SERVE_FRONT=0      화면(/, /dist/fonts)을 내주지 않는다. API 만

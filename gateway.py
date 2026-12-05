@@ -44,6 +44,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from api_docs import add_scalar_docs
+
 FRONT = Path(__file__).resolve().parent / "web" / "frontend-demo"
 TICKET = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 MAX_BYTES = 25 * 1024 * 1024
@@ -429,7 +431,9 @@ def create_app(backends: list[str], *, token: str = "", serve_front: bool = True
         finally:
             await gw.stop()
 
-    app = FastAPI(title="Privacy Lens Gateway", lifespan=lifespan)
+    # API 문서는 /docs 의 Scalar 화면 하나만 둔다(기본 Swagger UI·ReDoc 은 끈다). 내용은 /openapi.json.
+    app = FastAPI(title="Privacy Lens Gateway", lifespan=lifespan, docs_url=None, redoc_url=None)
+    add_scalar_docs(app)
     app.state.gateway = gw
 
     def error(status: int, detail: str, retry: bool = False) -> JSONResponse:

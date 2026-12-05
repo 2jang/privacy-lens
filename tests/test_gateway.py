@@ -651,3 +651,15 @@ def test_admin_order_refuses_bad_lists():
         assert [b.url for b in gw.backends] == ["http://e1:8000", "http://e2:8000"]           # 그대로
 
     run_with_gateway(["e1", "e2"], body, admin_key=ADMIN)
+
+
+# ------------------------------------------------------------------ API 문서
+def test_docs_is_scalar_and_default_docs_are_off():
+    async def body(client, gw, engines, router):
+        r = await client.get("/docs")
+        assert r.status_code == 200
+        assert "@scalar/api-reference@" in r.text and '"url": "/openapi.json"' in r.text
+        assert (await client.get("/redoc")).status_code == 404
+        assert "/analyze" in (await client.get("/openapi.json")).json()["paths"]
+
+    run_with_gateway(["e1"], body)
