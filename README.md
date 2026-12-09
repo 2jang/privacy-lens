@@ -7,6 +7,7 @@
 일상 사진에 나도 모르게 작게 찍힌 택배 송장, 신분증, 카드, 모니터 화면을 찾아<br>
 위치와 이유를 보여 주고, 물건째 가린 사본을 만듭니다.
 
+[![status](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.2jang.dev%2Fapi%2Fbadge%3Fid%3Dprivacy-lens%26label%3Dstatus%26up%3DOnline%26down%3DOffline%26colorUp%3D10b981%26colorDown%3Ddf484a&style=for-the-badge&logo=cloudflare&logoColor=white&labelColor=065f46)](https://status.2jang.dev)  
 ![Python](https://img.shields.io/badge/Python-3.10%E2%80%933.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![PaddleOCR](https://img.shields.io/badge/OCR-PaddleOCR-0062B0?style=flat-square)
