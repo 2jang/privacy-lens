@@ -44,7 +44,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from api_docs import add_scalar_docs
+from api_docs import add_scalar_docs, enrich_gateway_openapi
 
 FRONT = Path(__file__).resolve().parent / "web" / "frontend-demo"
 TICKET = re.compile(r"^[A-Za-z0-9-]{8,64}$")
@@ -434,6 +434,7 @@ def create_app(backends: list[str], *, token: str = "", serve_front: bool = True
     # API 문서는 /docs 의 Scalar 화면 하나만 둔다(기본 Swagger UI·ReDoc 은 끈다). 내용은 /openapi.json.
     app = FastAPI(title="Privacy Lens Gateway", lifespan=lifespan, docs_url=None, redoc_url=None)
     add_scalar_docs(app)
+    enrich_gateway_openapi(app)
     app.state.gateway = gw
 
     def error(status: int, detail: str, retry: bool = False) -> JSONResponse:
@@ -442,7 +443,7 @@ def create_app(backends: list[str], *, token: str = "", serve_front: bool = True
     if serve_front:
         app.mount("/dist/fonts", StaticFiles(directory=FRONT / "dist" / "fonts"), name="fonts")
 
-        @app.get("/", response_class=HTMLResponse)
+        @app.get("/", response_class=HTMLResponse, include_in_schema=False)
         def index() -> str:
             return (FRONT / "privacy-lens.html").read_text(encoding="utf-8")
 

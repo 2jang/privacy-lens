@@ -260,6 +260,7 @@ def test_missing_latest_weights_does_not_load_older_model(fresh_detector_state, 
 def test_missing_weights_file_disables_detection_instead_of_crashing(
         fresh_detector_state, monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("PL_YOLO_WEIGHTS", str(tmp_path / "없음.pt"))
+    monkeypatch.setenv("PL_DAILY_MODEL", "off")
     assert detect.get_detector() is None
     assert "문서 검출을 끕니다" in capsys.readouterr().err
 

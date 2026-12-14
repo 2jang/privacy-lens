@@ -660,6 +660,16 @@ def test_docs_is_scalar_and_default_docs_are_off():
         assert r.status_code == 200
         assert "@scalar/api-reference@" in r.text and '"url": "/openapi.json"' in r.text
         assert (await client.get("/redoc")).status_code == 404
-        assert "/analyze" in (await client.get("/openapi.json")).json()["paths"]
+        spec = (await client.get("/openapi.json")).json()
+        paths = spec["paths"]
+        assert "/" not in paths
+        for multipart_path in ("/analyze", "/redact", "/redact/preview", "/llm/models"):
+            rb = paths[multipart_path]["post"]["requestBody"]
+            assert "multipart/form-data" in rb["content"]
+        for admin_post in ("/admin/engines", "/admin/engines/order", "/admin/engines/remove"):
+            op = paths[admin_post]["post"]
+            assert "application/json" in op["requestBody"]["content"]
+            assert any(p["name"] == "X-PL-Admin" and p["in"] == "header" for p in op["parameters"])
+        assert "text/event-stream" in paths["/progress"]["get"]["responses"]["200"]["content"]
 
     run_with_gateway(["e1"], body)
